@@ -389,3 +389,24 @@ def test_encode_labels_normalization():
 def test_encode_labels_invalid():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+# AI-assisted (ChatGPT); verification pending.
+def test_split_and_scale_training_only():
+
+    X = [
+        [float(i), float(i * i)]
+        for i in range(40)
+    ]
+
+    y = [0] * 28 + [1] * 12
+
+    a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
+
+    assert len(a) == 30
+    assert len(b) == 10
+    assert sum(d) == 3
+
+    assert a.mean(axis=0).tolist() == pytest.approx(
+        [0.0, 0.0],
+        abs=1e-6
+    )
