@@ -196,3 +196,157 @@ def test_group_report():
     assert result.loc["B", "actual_churn_pct"] == 100.0
     assert result.loc["B", "predicted_churn_pct"] == 66.7
     assert result.loc["B", "recall"] == 0.667
+
+
+# ==========================================
+# NLP Ticket Classification
+# ==========================================
+
+
+# AI-assisted (ChatGPT); checked by me.
+@pytest.fixture(scope="module")
+def ticket_results():
+    df = pd.read_csv("data/tickets.csv")
+    return tickets.train_and_evaluate(df)
+
+
+# AI-assisted (ChatGPT); checked by me.
+@pytest.fixture(scope="module")
+def full_ticket_model():
+    df = pd.read_csv("data/tickets.csv")
+
+    model = tickets.build_text_model()
+
+    model.fit(
+        df["text"],
+        df["category"]
+    )
+
+    return model
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_clean_text():
+    assert tickets.clean_text(
+        " NET not working!!! Since 9AM... "
+    ) == "net not working since 9am"
+
+    assert tickets.clean_text(
+        "Bill: Rs.1,250??"
+    ) == "bill rs 1 250"
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_text_pipeline():
+    model = tickets.build_text_model()
+
+    assert list(model.named_steps) == [
+        "tfidf", "nb"
+    ]
+
+    assert (
+        model.named_steps["tfidf"].ngram_range
+        == (1, 2)
+    )
+
+    assert model.named_steps["nb"].alpha == 0.1
+
+    assert (
+        model.named_steps["tfidf"].stop_words
+        is None
+    )
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_ticket_metrics(ticket_results):
+
+    model, metrics, X_test, y_test = ticket_results
+
+    assert len(X_test) == 60
+
+    assert len(y_test) == 60
+
+    assert metrics["accuracy"] == pytest.approx(
+        0.967, abs=0.001
+    )
+
+    assert metrics["macro_f1"] == pytest.approx(
+        0.963, abs=0.001
+    )
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_top_words(ticket_results):
+
+    model, _, _, _ = ticket_results
+
+    assert tickets.top_words(
+        model, "no_connection", 3
+    ) == [
+        "internet",
+        "no",
+        "no internet"
+    ]
+
+    assert tickets.top_words(
+        model, "billing"
+    ) == [
+        "bill",
+        "for",
+        "but",
+        "payment",
+        "month"
+    ]
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_ticket_prediction(full_ticket_model):
+
+    category, probability = tickets.predict_ticket(
+        full_ticket_model,
+        "Net not working since morning"
+    )
+
+    assert category == "no_connection"
+
+    assert probability == 1.0
+
+    assert isinstance(category, str)
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_needs_human(full_ticket_model):
+
+    category, probability = tickets.predict_ticket(
+        full_ticket_model,
+        "hello"
+    )
+
+    assert category == "needs_human"
+
+    assert probability == 0.36
+
+    category, probability = tickets.predict_ticket(
+        full_ticket_model,
+        "இணையம் வேலை செய்யவில்லை"
+    )
+
+    assert category == "needs_human"
+
+    assert probability == 0.28
+
+
+# AI-assisted (ChatGPT); checked by me.
+def test_tickets_no_arguments(capsys):
+
+    exit_code = tickets.main([])
+
+    captured = capsys.readouterr()
+
+    assert exit_code == 1
+
+    assert captured.out == ""
+
+    assert captured.err.strip() == (
+        'Usage: python tickets.py "<ticket text>"'
+    )
