@@ -421,3 +421,14 @@ def test_apply_threshold_boundaries():
         [0.3, 0.29],
         threshold=0.3
     ) == [1, 0]
+# AI-assisted (ChatGPT); checked by me.
+def test_confusion_counts():
+
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    result = ml_utils.confusion_counts(
+        y_true, y_pred
+    )
+
+    assert result == (3, 1, 2, 2)
