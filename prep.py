@@ -84,7 +84,7 @@ def clean_customers(raw):
     return df[raw.columns].reset_index(drop=True)
 
 
-# AI-assisted (ChatGPT); verification pending.
+# AI-assisted (ChatGPT); checked by me.
 def churn_rate_by(df, column):
     return (
         df.groupby(column)["churned"]
