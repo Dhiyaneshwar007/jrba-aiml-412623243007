@@ -379,3 +379,13 @@ def test_tickets_no_arguments(capsys):
     assert captured.err.strip() == (
         'Usage: python tickets.py "<ticket text>"'
     )
+# AI-assisted (ChatGPT); checked by me.
+def test_encode_labels_normalization():
+    values = ["Yes", " no ", "YES", "No"]
+
+    result = ml_utils.encode_labels(values)
+
+    assert result == [1, 0, 1, 0]
+def test_encode_labels_invalid():
+    with pytest.raises(KeyError):
+        ml_utils.encode_labels(["maybe"])
