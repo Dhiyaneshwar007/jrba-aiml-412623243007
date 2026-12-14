@@ -17,6 +17,35 @@ def customers():
 def test_clean_customers_row_count(customers):
     assert len(customers) == 600
 
+
+def test_threshold_equal_counts_as_churn():
+    assert ml_utils.apply_threshold([0.5]) == [1]
+
+
+def test_clean_text():
+    assert tickets.clean_text(
+        "Net NOT working!!"
+    ) == "net not working"
+
+
+def test_baseline_model(customers):
+    X_train, X_test, y_train, y_test = (
+        train.split_data(customers)
+    )
+
+    model = train.DummyClassifier(
+        strategy="most_frequent"
+    )
+
+    pipe = train.build_pipeline(model).fit(
+        X_train, y_train
+    )
+
+    assert train.evaluate(
+        pipe, X_test, y_test
+    )["accuracy"] == 0.733
+
+
 # ---- my own tests below ----
 
 # AI-assisted (ChatGPT); checked by me.
