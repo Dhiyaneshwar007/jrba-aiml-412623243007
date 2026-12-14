@@ -95,7 +95,7 @@ def churn_rate_by(df, column):
     )
 
 
-# AI-assisted (ChatGPT); verification pending.
+# AI-assisted (ChatGPT), checked by me.
 def create_charts(df, output_dir):
     payment_churn = churn_rate_by(
         df, "payment_mode"
