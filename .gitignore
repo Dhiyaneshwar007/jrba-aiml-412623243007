@@ -1,0 +1,9 @@
+```plaintext
+.venv/
+__pycache__/
+out/
+.pytest_cache/
+*.pkl
+*.joblib
+where it should contain?
+```
