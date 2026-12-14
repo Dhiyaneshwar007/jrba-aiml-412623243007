@@ -76,3 +76,15 @@ def f1(precision, recall):
     if precision + recall == 0:
         return 0.0
     return round((precision + recall) / 2, 3)
+
+# AI-assisted (ChatGPT), checked by me.
+def f1(precision, recall):
+
+    if precision + recall == 0:
+        return 0.0
+
+    score = (
+        2 * precision * recall
+    ) / (precision + recall)
+
+    return round(score, 3)

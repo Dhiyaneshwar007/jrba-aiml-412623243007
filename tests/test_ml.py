@@ -467,3 +467,20 @@ def test_precision_recall_no_actual_positives():
 
     assert result == (0.0, 0.0)
 
+# AI-assisted (ChatGPT), checked by me.
+def test_f1_harmonic_mean():
+
+    assert ml_utils.f1(1.0, 0.5) == pytest.approx(
+        0.667, abs=0.001
+    )
+
+    assert ml_utils.f1(0.667, 0.5) == pytest.approx(
+        0.572, abs=0.001
+    )
+
+    assert ml_utils.f1(1.0, 0.0) == 0.0
+
+
+def test_f1_zero():
+
+    assert ml_utils.f1(0.0, 0.0) == 0.0
