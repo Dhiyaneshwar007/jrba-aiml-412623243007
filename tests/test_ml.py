@@ -255,7 +255,7 @@ def full_ticket_model():
 
 
 # AI-assisted (ChatGPT); checked by me.
-def test_clean_text():
+def test_clean_text_extended():
     assert tickets.clean_text(
         " NET not working!!! Since 9AM... "
     ) == "net not working since 9am"
@@ -390,7 +390,7 @@ def test_encode_labels_invalid():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
 
-# AI-assisted (ChatGPT); verification pending.
+# AI-assisted (ChatGPT), checked by me.
 def test_split_and_scale_training_only():
 
     X = [
@@ -432,3 +432,38 @@ def test_confusion_counts():
     )
 
     assert result == (3, 1, 2, 2)
+# AI-assisted (ChatGPT); checked by me.
+def test_precision_recall_normal():
+
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    precision, recall = ml_utils.precision_recall(
+        y_true, y_pred
+    )
+
+    assert precision == pytest.approx(0.667, abs=0.001)
+    assert recall == pytest.approx(0.5)
+# AI-assisted (ChatGPT); checked by me.
+def test_precision_recall_no_predicted_positives():
+
+    y_true = [1, 1, 0]
+    y_pred = [0, 0, 0]
+
+    result = ml_utils.precision_recall(
+        y_true, y_pred
+    )
+
+    assert result == (0.0, 0.0)
+# AI-assisted (ChatGPT); checked by me.
+def test_precision_recall_no_actual_positives():
+
+    y_true = [0, 0, 0]
+    y_pred = [1, 0, 0]
+
+    result = ml_utils.precision_recall(
+        y_true, y_pred
+    )
+
+    assert result == (0.0, 0.0)
+
