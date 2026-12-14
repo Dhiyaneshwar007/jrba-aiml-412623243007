@@ -410,3 +410,14 @@ def test_split_and_scale_training_only():
         [0.0, 0.0],
         abs=1e-6
     )
+# AI-assisted (ChatGPT); checked by me.
+def test_apply_threshold_boundaries():
+
+    assert ml_utils.apply_threshold(
+        [0.2, 0.5, 0.71]
+    ) == [0, 1, 1]
+
+    assert ml_utils.apply_threshold(
+        [0.3, 0.29],
+        threshold=0.3
+    ) == [1, 0]
